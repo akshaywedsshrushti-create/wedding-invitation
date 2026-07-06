@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shrushti Weds Akshay - Invitation</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+
+        body {
+            background-color: #fdf6f0;
+            overflow-x: hidden;
+            text-align: center;
+            color: #4a3728;
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+        }
+
+        /* 1. ENVELOPE CURTAIN DESIGN */
+        #envelope-wrapper {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: auto;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background-color: #800020;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border-radius: 5px;
+        }
+
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #8a0804;
+            clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+            z-index: 3;
+            border-radius: 5px;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 60%;
+            background-color: #be120c;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: 4;
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out, z-index 0.6s;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 45px;
+            height: 45px;
+            background-color: #d4af37;
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 0;
+            width: 90%;
+            height: 95%;
+            left: 5%;
+            background-color: #ffffff;
+            z-index: 2;
+            transition: transform 0.6s ease-in-out;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-radius: 5px;
+        }
+
+        .letter h2 {
+            color: #5a6b5a;
+            margin-bottom: 5px;
+        }
+
+        .letter p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .envelope-overlay {
+            margin-top: 16px;
+            font-size: 0.95rem;
+            color: #4a3728;
+            letter-spacing: 1px;
+            font-weight: bold;
+            text-transform: uppercase;
+            opacity: 0.95;
+        }
+
+        /* ANIMATION: ENVELOPE OPENING */
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(-80px);
+            z-index: 4;
+        }
+
+        @media (max-width: 500px) {
+            #envelope-wrapper {
+                position: relative;
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 100%;
+                max-width: 360px;
+                height: auto;
+                min-height: 0;
+                padding: 16px 0 8px;
+            }
+
+            .envelope-wrapper {
+                width: 92%;
+                max-width: 360px;
+                height: auto;
+                aspect-ratio: 320 / 220;
+                margin: 0 auto;
+            }
+
+            .envelope {
+                width: 100%;
+                height: 100%;
+            }
+
+            .flap {
+                height: 56%;
+            }
+
+            .letter {
+                width: 88%;
+                height: 90%;
+                left: 6%;
+                bottom: 4%;
+            }
+
+            .wax-seal {
+                width: 38px;
+                height: 38px;
+                top: 52%;
+            }
+
+            .envelope-overlay {
+                font-size: 0.85rem;
+                padding-bottom: 10px;
+            }
+        }
+
+        /* 2. Main Body Container Styling */
+        .phone-container {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 0 25px rgba(0,0,0,0.08);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            display: none;
+        }
+
+        .phone-container::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            height: 100%;
+            background-image: url('couple.jpg'), url('couple.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.18; 
+            filter: blur(4px); 
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .welcome-tag {
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            color: #611103;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        h1.names {
+            font-size: 2.6rem;
+            color: #a50d08;
+            margin: 20px 0;
+            line-height: 1.2;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        /* 3. Image Frame Designs */
+        .couple-frame {
+            width: 240px;
+            height: 240px;
+            margin: 25px auto;
+            border-radius: 50%;
+            border: 5px double #d4af37;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            background: #fff;
+        }
+
+        .couple-frame img, .avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-frame {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px double #d4af37;
+            margin: 15px auto;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+
+        /* 4. Scratch Card Styling */
+        .scratch-container {
+            position: relative;
+            width: 290px;
+            height: 130px;
+            margin: 25px auto;
+            user-select: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+            z-index: 2;
+            border-radius: 10px;
+        }
+
+        .scratch-secret {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fffdfa;
+            border: 2px dashed #d4af37;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            padding: 10px;
+        }
+
+        /* 5. Team Selection Interactive Buttons */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 15px 0 30px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border: 2px solid #800020;
+            background: rgba(255, 255, 255, 0.7);
+            color: #800020;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn.active, .btn:hover {
+            background: #800020;
+            color: white;
+        }
+
+        /* 6. Countdown UI Box */
+        .countdown-section {
+            background: #800020;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .timer-grid {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #d4af37;
+        }
+
+        /* 7. Timeline Cards */
+        .event-card {
+            background: rgba(255, 253, 250, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #d4af37;
+            text-align: left;
+        }
+
+        .event-title {
+            font-size: 1.25rem;
+            color: #800020;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .maps-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #007bff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .rsvp-section {
+            margin: 40px 0 10px;
+            padding: 24px 18px;
+            background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+            border: 1px solid #e8cfa3;
+            border-radius: 18px;
+            box-shadow: 0 8px 20px rgba(128, 0, 32, 0.12);
+        }
+
+        .rsvp-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #800020;
+            color: white;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .rsvp-title {
+            font-size: 1.3rem;
+            color: #800020;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .rsvp-text {
+            font-size: 0.95rem;
+            color: #5f4b3d;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .rsvp-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 999px;
+            background: #d4af37;
+            color: #4a3728;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .rsvp-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .contact-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.92rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+        }
+
+        .contact-call {
+            background: #800020;
+            color: white;
+        }
+
+        .contact-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: rgb(228, 210, 210);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            z-index: 1005;
+            display: none;
+        }
+
+        .music-player {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            border: 0;
+            left: -9999px;
+            top: -9999px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-wrapper" class="envelope-wrapper" onclick="openInvitation()">
+      <div class="envelope">
+        <div class="letter">
+          <div class="letter-content">
+            <h2>You're Invited</h2>
+            <p>shrushti & akshay</p>
+          </div>
+        </div>
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        <div class="wax-seal"></div>
+      </div>
+      <div class="envelope-overlay">Tap to open</div>
+    </div>
+
+    <div class="phone-container">
+        <p class="welcome-tag">The Wedding Invitation</p>
+        <h1 class="names">Shrushti <br><span style="font-size: 1.5rem; color:#d4af37;">Weds</span><br> Akshay</h1>
+
+        <div class="couple-frame">
+            <img src="couple.jpg" alt="Shrushti and Akshay" onerror="this.src='couple.jpeg'">
+        </div>
+
+        <p style="font-style: italic; color: #4a3728; padding: 0 10px; font-weight: bold;">
+            Together with their families, they invite you to celebrate their love, laughter, and happily ever after.
+        </p>
+
+        <div class="countdown-section">
+            <h4 style="letter-spacing: 1px;">COUNTDOWN TO THE BIG DAY</h4>
+            <div class="timer-grid">
+                <div class="time-box"><span id="days">00</span>Days</div>
+                <div class="time-box"><span id="hours">00</span>Hrs</div>
+                <div class="time-box"><span id="mins">00</span>Mins</div>
+                <div class="time-box"><span id="secs">00</span>Secs</div>
+            </div>
+        </div>
+
+        <p style="font-weight: bold; color: #800020; margin-top: 25px; text-shadow: 1px 1px 1px white;">Tum Kis Side Ho? 🤔</p>
+        <div class="btn-group">
+            <button class="btn" onclick="selectTeam('Bride')">Team Bride 👑</button>
+            <button class="btn" onclick="selectTeam('Groom')">Team Groom 🎯</button>
+        </div>
+
+        <hr style="border:0; border-top: 1px dashed #d4af37; margin: 30px 0;">
+
+        <h3 style="color: #800020; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 15px; font-weight: bold;">Meet The Couple</h3>
+        
+        <div class="avatar-frame">
+            <img src="shrushti.jpg" alt="Shrushti" onerror="this.src='shrushti.jpeg'">
+        </div>
+        <h4 style="color: #800020; font-size: 1.2rem; font-weight: bold;">Shrushti</h4>
+        <p style="font-size: 0.9rem; font-style: italic; color: #4a3728; margin: 5px 15px 25px; font-weight: bold;">"The beautiful Bride-to-be."</p>
+
+        <div class="avatar-frame">
+            <img src="akshay.jpg" alt="Akshay" onerror="this.src='akshay.jpeg'">
+        </div>
+        <h4 style="color: #800020; font-size: 1.2rem; font-weight: bold;">Akshay</h4>
+        <p style="font-size: 0.9rem; font-style: italic; color: #4a3728; margin: 5px 15px; font-weight: bold;">"The handsome Groom-to-be."</p>
+
+        <hr style="border:0; border-top: 1px dashed #d4af37; margin: 30px 0;">
+
+        <h3 style="color: #800020; font-size: 1.1rem; margin-bottom: 5px; font-weight: bold;">✨ Scratch to reveal ✨</h3>
+        <div class="scratch-container">
+            <div class="scratch-secret">
+                <p style="font-size: 0.95rem; color: #800020; font-weight: bold;">📍 All Events Hosted At:</p>
+                <p style="font-size: 0.85rem; margin-top:6px; color:#333; font-weight:bold;">Date: July 6th &amp; 7th, 2026</p>
+                
+            </div>
+            <canvas id="scratch-canvas" width="290" height="130"></canvas>
+        </div>
+
+        <hr style="border:0; border-top: 1px dashed #d4af37; margin: 30px 0;">
+
+        <h3 style="color: #800020; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; font-weight: bold;">Wedding Itinerary</h3>
+
+        <div class="event-card">
+            <div class="event-title">💍 Engagement</div>
+            <p style="font-size: 0.9rem; color: #333; margin: 5px 0;"><strong>Date:</strong> July 6th, 2026</p>
+            <p style="font-size: 0.9rem; color: #333; margin-bottom: 5px;"><strong>Time:</strong> 02:00 PM</p>
+            <p style="font-size: 0.85rem; color: #666;"><strong>Venue:</strong> Anand Resort - A Luxury Private Pool Resort, Nashik</p>
+            <a href="https://maps.app.goo.gl/MZ45xeSRyP2dJJXz9?g_st=iw" target="_blank" class="maps-link">📍 Navigate via Google Maps</a>
+        </div>
+
+        <div class="event-card">
+            <div class="event-title">💛Carnival & Haldi</div>
+            <p style="font-size: 0.9rem; color: #333; margin: 5px 0;"><strong>Date:</strong> July 6th, 2026</p>
+            <p style="font-size: 0.9rem; color: #333; margin-bottom: 5px;"><strong>Time:</strong> 03:00 PM</p>
+            <p style="font-size: 0.85rem; color: #666;"><strong>Venue:</strong> Anand Resort - A Luxury Private Pool Resort, Nashik</p>
+            <a href="https://maps.app.goo.gl/MZ45xeSRyP2dJJXz9?g_st=iw" target="_blank" class="maps-link">📍 Navigate via Google Maps</a>
+        </div>
+
+        <div class="event-card">
+            <div class="event-title">🎵 Sangeet</div>
+            <p style="font-size: 0.9rem; color: #333; margin: 5px 0;"><strong>Date:</strong> July 6th, 2026</p>
+            <p style="font-size: 0.9rem; color: #333; margin-bottom: 5px;"><strong>Time:</strong> 07:00 PM</p>
+            <p style="font-size: 0.85rem; color: #666;"><strong>Venue:</strong> Anand Resort - A Luxury Private Pool Resort, Nashik</p>
+            <a href="https://maps.app.goo.gl/MZ45xeSRyP2dJJXz9?g_st=iw" target="_blank" class="maps-link">📍 Navigate via Google Maps</a>
+        </div>
+
+        <div class="event-card">
+            <div class="event-title">🕉️ Vaidik Ceremony</div>
+            <p style="font-size: 0.9rem; color: #333; margin: 5px 0;"><strong>Date:</strong> July 7th, 2026</p>
+            <p style="font-size: 0.9rem; color: #333; margin-bottom: 5px;"><strong>Time:</strong> 08:00 AM</p>
+            <p style="font-size: 0.85rem; color: #666;"><strong>Venue:</strong> Anand Resort - A Luxury Private Pool Resort, Nashik</p>
+            <a href="https://maps.app.goo.gl/MZ45xeSRyP2dJJXz9?g_st=iw" target="_blank" class="maps-link">📍 Navigate via Google Maps</a>
+        </div>
+
+        <div class="event-card" style="border-left-color: #800020; background: rgba(255, 252, 252, 0.95);">
+            <div class="event-title">👑 Reception</div>
+            <p style="font-size: 0.9rem; color: #333; margin: 5px 0;"><strong>Date:</strong> July 7th, 2026</p>
+            <p style="font-size: 0.9rem; color: #333; margin-bottom: 5px;"><strong>Time:</strong> 06:35 PM</p>
+            <p style="font-size: 0.85rem; color: #666;"><strong>Venue:</strong> Anand Resort - A Luxury Private Pool Resort, Nashik</p>
+            <a href="https://maps.app.goo.gl/MZ45xeSRyP2dJJXz9?g_st=iw" target="_blank" class="maps-link">📍 Navigate via Google Maps</a>
+        </div>
+
+        <div class="rsvp-section">
+            <div class="rsvp-badge">RSVP</div>
+            <h3 class="rsvp-title">please join us in our celebration</h3>
+            <p class="rsvp-text">Your presence will make our celebration even more beautiful.</p>
+            <button class="rsvp-btn" onclick="rsvpNow()">RSVP Now</button>
+            <div class="contact-row">
+                <a href="tel:+919370041928" class="contact-btn contact-call">📞 Call Now</a>
+                <a href="https://wa.me/919370041928?text=Hello%20Shrushti%20and%20Akshay%2C%20I%20would%20love%20to%20join%20your%20celebration." class="contact-btn contact-whatsapp">💬 WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+    <div id="music-player" class="music-player">
+        <audio id="bg-audio" loop preload="auto" playsinline>
+            <source src="MP3.mp4" type="audio/mp4">
+        </audio>
+    </div>
+
+    <script>
+        let musicStarted = false;
+
+        function playBackgroundMusic() {
+            if (musicStarted) return;
+            musicStarted = true;
+
+            const audio = document.getElementById('bg-audio');
+            if (audio) {
+                audio.volume = 0.45;
+                audio.currentTime = 11;
+                audio.play().catch(() => {});
+            }
+        }
+
+        // Smooth Envelope Opening Mechanism & Celebration Rain
+        function openInvitation() {
+            const wrapper = document.getElementById('envelope-wrapper');
+            const content = document.querySelector('.phone-container');
+            wrapper.classList.add('open'); 
+            
+            setTimeout(() => {
+                playBackgroundMusic();
+                wrapper.style.display = 'none';
+                content.style.display = 'block';
+            }, 900);
+
+            // Light Celebration Confetti Rain (reduced intensity)
+            var end = Date.now() + (1.2 * 1000);
+            (function frame() {
+                confetti({ particleCount: 5, angle: 65, spread: 50, origin: { x: 0.1 }, colors: ['#d4af37', '#157cb3'] });
+                confetti({ particleCount: 5, angle: 115, spread: 50, origin: { x: 0.9 }, colors: ['#d4af37', '#800020'] });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+
+        // Side Poll Selector Logic
+        function selectTeam(team) {
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            confetti({ particleCount: 30, spread: 50, origin: { y: 0.7 } });
+
+            const toast = document.getElementById('toast');
+            const message = `Awesome! You joined Team ${team} 🎉`;
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+
+        function rsvpNow() {
+            const toast = document.getElementById('toast');
+            const formUrl = 'https://forms.gle/RL7Ptq1uXKPr3Xqb7';
+            window.open(formUrl, '_blank', 'noopener,noreferrer');
+            toast.innerText = 'Opening RSVP form...';
+            toast.style.display = 'block';
+            confetti({ particleCount: 25, spread: 60, origin: { y: 0.7 } });
+            setTimeout(() => { toast.style.display = 'none'; }, 2200);
+        }
+
+        // Scratch Canvas Initialization
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        ctx.fillStyle = '#d4af37';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 15px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('Scratch to reveal  🔍', 145, 70);
+
+        function scratch(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 22, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchstart', () => isDrawing = true);
+        canvas.addEventListener('touchend', () => isDrawing = false);
+        canvas.addEventListener('touchmove', scratch);
+
+        // Timer Configuration (July 7, 2026)
+        const targetDate = new Date('July 7, 2026 12:00:00').getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = d < 10 ? '0' + d : d;
+            document.getElementById('hours').innerText = h < 10 ? '0' + h : h;
+            document.getElementById('mins').innerText = m < 10 ? '0' + m : m;
+            document.getElementById('secs').innerText = s < 10 ? '0' + s : s;
+        }, 1000);
+    </script>
+</body>
+</html>
